@@ -1,0 +1,450 @@
+
+<h2 class="sr-only">EIT ERM Dashboard v6 — complete platform with ERM Steer Co, risk themes, overview, owners, heat map, scatter, register and audit log</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:13px;color:var(--color-text-primary)}
+.hidden{display:none!important}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.b-p{background:#FCEBEB;color:#A32D2D}.b-m{background:#FAEEDA;color:#854F0B}.b-a{background:#E6F1FB;color:#185FA5}.b-d{background:#EAF3DE;color:#3B6D11}
+.b-crit{background:#F7C1C1;color:#791F1F}.b-high{background:#FAC775;color:#633806}.b-mod{background:#E6F1FB;color:#0C447C}.b-low{background:#EAF3DE;color:#27500A}
+.b-yes{background:#EAF3DE;color:#3B6D11}.b-no{background:#FCEBEB;color:#A32D2D}
+.b-editor{background:#EEEDFE;color:#3C3489}.b-viewer{background:#E1F5EE;color:#085041}.b-collab{background:#FAEEDA;color:#633806}.b-owner{background:#E1F5EE;color:#085041}.b-board{background:#F7C1C1;color:#791F1F}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
+.av-teal{background:#E1F5EE;color:#085041}.av-purple{background:#EEEDFE;color:#3C3489}.av-amber{background:#FAEEDA;color:#633806}
+.av-coral{background:#FAECE7;color:#712B13}.av-blue{background:#E6F1FB;color:#0C447C}.av-green{background:#EAF3DE;color:#27500A}.av-board{background:#F7C1C1;color:#791F1F}
+.nav-tabs{display:flex;gap:1px;margin-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto}
+.nav-tab{padding:6px 9px;font-size:11px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;flex-shrink:0}
+.nav-tab.active{color:var(--color-text-primary);border-bottom:2px solid var(--color-text-primary)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.modal-bg{background:rgba(0,0,0,0.3);border-radius:var(--border-radius-lg);padding:28px 12px;display:flex;align-items:center;justify-content:center;min-height:240px;margin-bottom:12px}
+.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.2rem;width:400px;max-width:100%}
+.modal h3{font-size:14px;font-weight:500;margin-bottom:.9rem}
+.fr{margin-bottom:9px}
+.fr label{display:block;font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.fr input,.fr select,.fr textarea{width:100%;font-size:12px}
+.fr textarea{height:54px;resize:vertical}
+.err{font-size:11px;color:#A32D2D;margin-top:5px;min-height:14px}
+.sl{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:7px}
+.bs-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:9px;padding-bottom:5px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:13px 0}
+.bstat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 12px;text-align:center}
+.bstat-v{font-size:20px;font-weight:500;line-height:1}
+.bstat-l{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.bstat-sub{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+.rag-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
+.rag-r{background:#FCEBEB;color:#A32D2D}.rag-a{background:#FAEEDA;color:#854F0B}.rag-g{background:#EAF3DE;color:#3B6D11}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.mx{display:grid;grid-template-columns:24px 1fr 1fr;grid-template-rows:1fr 1fr 22px;gap:3px;width:100%}
+.quad{border-radius:var(--border-radius-md);padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;min-height:85px}
+.quad-n{font-size:11px;font-weight:500}
+.quad-c{font-size:24px;font-weight:500;line-height:1}
+.quad-r{font-size:10px;margin-top:3px;line-height:1.4;opacity:.8}
+.q-a{background:#E6F1FB;color:#0C447C;border:0.5px solid #378ADD}
+.q-p{background:#FCEBEB;color:#791F1F;border:0.5px solid #E24B4A}
+.q-d{background:#EAF3DE;color:#27500A;border:0.5px solid #639922}
+.q-m{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+.ax{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--color-text-tertiary)}
+.y-ax{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);white-space:nowrap}
+.x-ax{white-space:nowrap}
+.tc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:8px}
+.th{padding:8px 11px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:7px;user-select:none}
+.th:hover{background:var(--color-background-secondary)}
+.tb{border-top:0.5px solid var(--color-border-tertiary);padding:10px 12px}
+.rc{display:inline-flex;align-items:center;gap:3px;font-size:10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:4px;padding:2px 6px;margin:2px}
+.sb-bg{background:var(--color-background-secondary);border-radius:3px;height:6px;overflow:hidden;flex:1;min-width:40px}
+.sb{height:6px;border-radius:3px}
+.pb-bg{background:var(--color-background-secondary);border-radius:3px;height:5px;overflow:hidden;margin-top:3px}
+.pb{height:5px;border-radius:3px}
+.oc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:.9rem;cursor:pointer}
+.oc:hover{border-color:var(--color-border-secondary)}
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-bottom:12px}
+.rm{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 8px;margin-bottom:5px;font-size:12px}
+.cmt{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 8px;margin-bottom:5px;font-size:12px}
+.cmm{font-size:10px;color:var(--color-text-tertiary);margin-bottom:2px}
+.le{font-size:11px;color:var(--color-text-secondary);padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.le:last-child{border-bottom:none}
+.lt{color:var(--color-text-tertiary);font-family:var(--font-mono);margin-right:5px}
+.hc{border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;min-height:28px}
+.hl{display:flex;align-items:center;justify-content:flex-end;padding-right:5px;font-size:10px;color:var(--color-text-secondary);min-height:28px}
+.hx{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-secondary);font-weight:500;padding-bottom:2px}
+.pp{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.pb2{width:100%;height:6px;border-radius:3px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--color-text-tertiary);padding:5px 5px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:4px 5px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.lg{background:rgba(0,0,0,0.07);border-radius:var(--border-radius-lg);padding:36px 16px;display:flex;align-items:center;justify-content:center;min-height:280px}
+</style>
+
+<div id="app">
+<div id="loginView">
+  <div class="lg">
+    <div class="modal" style="min-height:auto;width:330px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:1.1rem">
+        <div style="width:32px;height:32px;border-radius:var(--border-radius-md);background:#EEEDFE;display:flex;align-items:center;justify-content:center"><i class="ti ti-shield-lock" style="font-size:15px;color:#534AB7" aria-hidden="true"></i></div>
+        <div><div style="font-size:14px;font-weight:500">EIT risk dashboard</div><div style="font-size:11px;color:var(--color-text-secondary)">Sign in to continue</div></div>
+      </div>
+      <div class="fr"><label>Username</label><input type="text" id="lu" placeholder="username" autocomplete="off"></div>
+      <div class="fr"><label>Password</label><input type="password" id="lp" placeholder="password"></div>
+      <button onclick="doLogin()" style="width:100%;margin-top:3px">Sign in</button>
+      <div class="err" id="le"></div>
+      <div style="margin-top:9px;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary)">steerco/steer123 · editor/editor123 · viewer/view123<br>collab/collab123 · riskowner1/owner123 · riskowner2/owner456</div>
+    </div>
+  </div>
+</div>
+
+<div id="dashView" class="hidden">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <div style="font-size:14px;font-weight:500">EIT risk dashboard</div>
+      <div id="gf" style="display:flex;gap:4px;flex-wrap:wrap">
+        <select id="fD" onchange="applyF()"><option value="all">All depts</option><option value="GBI">GBI</option><option value="MDLS">MDLS</option><option value="Path">Pathogen</option><option value="LCC">LCC</option><option value="IT">IT</option><option value="Ops">Ops</option><option value="HR">HR</option><option value="PBI">PBI</option><option value="SCH">SCH</option><option value="EST">Estates</option><option value="FIN">Finance</option></select>
+        <select id="fP" onchange="applyF()"><option value="all">All postures</option><option value="Prioritise">Prioritise</option><option value="Audit">Audit</option><option value="Monitor">Monitor</option><option value="Delegate">Delegate</option></select>
+        <select id="fA" onchange="applyF()"><option value="all">All appetite</option><option value="No">Outside appetite</option><option value="Yes">Within</option></select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div class="av" id="ua" style="width:22px;height:22px;font-size:9px"></div><span id="un" style="font-weight:500"></span><span class="badge" id="ur"></span></div>
+      <button onclick="doLogout()"><i class="ti ti-logout" style="font-size:12px" aria-hidden="true"></i> Sign out</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="sTab(this,'tB')"><i class="ti ti-report-analytics" style="font-size:11px" aria-hidden="true"></i> ERM Steer Co</div>
+    <div class="nav-tab" onclick="sTab(this,'tTh')"><i class="ti ti-topology-star" style="font-size:11px" aria-hidden="true"></i> Risk themes</div>
+    <div class="nav-tab" onclick="sTab(this,'tOv')"><i class="ti ti-layout-dashboard" style="font-size:11px" aria-hidden="true"></i> Overview</div>
+    <div class="nav-tab" onclick="sTab(this,'tOw')"><i class="ti ti-users" style="font-size:11px" aria-hidden="true"></i> Risk owners</div>
+    <div class="nav-tab" onclick="sTab(this,'tHm')"><i class="ti ti-grid-dots" style="font-size:11px" aria-hidden="true"></i> Heat map</div>
+    <div class="nav-tab" onclick="sTab(this,'tSc')"><i class="ti ti-chart-bubble" style="font-size:11px" aria-hidden="true"></i> Scatter</div>
+    <div class="nav-tab" onclick="sTab(this,'tRg')"><i class="ti ti-list" style="font-size:11px" aria-hidden="true"></i> Register</div>
+    <div class="nav-tab" onclick="sTab(this,'tLg')"><i class="ti ti-history" style="font-size:11px" aria-hidden="true"></i> Audit log</div>
+  </div>
+
+  <!-- STEER CO -->
+  <div id="tB">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:6px">
+      <div><div style="font-size:14px;font-weight:500">ERM Steer Co — governance summary</div><div style="font-size:11px;color:var(--color-text-secondary)" id="bDate"></div></div>
+      <button onclick="window.print()" style="font-size:12px"><i class="ti ti-printer" style="font-size:12px" aria-hidden="true"></i> Print</button>
+    </div>
+    <div style="margin-bottom:12px"><div class="bs-title">Portfolio at a glance</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px" id="bGlance"></div></div>
+    <div class="two-col">
+      <div><div class="bs-title">Risk appetite alignment</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="position:relative;width:95px;height:95px;flex-shrink:0"><canvas id="dChart" role="img" aria-label="Donut chart appetite">Appetite.</canvas><div id="dCtr" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none"></div></div>
+          <div id="dLeg" style="font-size:11px;flex:1"></div>
+        </div>
+      </div>
+      <div><div class="bs-title">Action posture matrix</div>
+        <div class="mx">
+          <div class="ax" style="grid-column:1;grid-row:1"><span class="y-ax">High criticality</span></div>
+          <div class="quad q-a" style="grid-column:2;grid-row:1"><div><div class="quad-n">Audit</div><div style="font-size:9px;opacity:.75">High crit · high prep</div></div><div><div class="quad-c" id="qAc">—</div><div class="quad-r" id="qAr"></div></div></div>
+          <div class="quad q-p" style="grid-column:3;grid-row:1"><div><div class="quad-n">Prioritise</div><div style="font-size:9px;opacity:.75">High crit · low prep</div></div><div><div class="quad-c" id="qPc">—</div><div class="quad-r" id="qPr"></div></div></div>
+          <div class="ax" style="grid-column:1;grid-row:2"><span class="y-ax">Low criticality</span></div>
+          <div class="quad q-d" style="grid-column:2;grid-row:2"><div><div class="quad-n">Delegate</div><div style="font-size:9px;opacity:.75">Low crit · high prep</div></div><div><div class="quad-c" id="qDc">—</div><div class="quad-r" id="qDr"></div></div></div>
+          <div class="quad q-m" style="grid-column:3;grid-row:2"><div><div class="quad-n">Monitor</div><div style="font-size:9px;opacity:.75">Low crit · low prep</div></div><div><div class="quad-c" id="qMc">—</div><div class="quad-r" id="qMr"></div></div></div>
+          <div style="grid-column:1;grid-row:3"></div>
+          <div class="ax" style="grid-column:2;grid-row:3"><span class="x-ax">High preparedness →</span></div>
+          <div class="ax" style="grid-column:3;grid-row:3"><span class="x-ax">Low preparedness →</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px"><div class="bs-title">Departmental risk profile</div><div id="dProf"></div></div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px"><div class="bs-title">Priority risks & accountable owners</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:7px">High / critical risks outside appetite — matched to their named owner.</div>
+      <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:0.5px solid var(--color-border-tertiary)"><div style="padding:5px 9px;font-size:10px;font-weight:500;color:var(--color-text-tertiary);border-right:0.5px solid var(--color-border-tertiary)">Priority risk</div><div style="padding:5px 9px;font-size:10px;font-weight:500;color:var(--color-text-tertiary)">Accountable owner</div></div>
+        <div id="mRO"></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px"><div class="bs-title">Preparedness coverage by department</div>
+      <div style="display:flex;gap:5px;margin-bottom:7px;font-size:10px" id="pScale"></div>
+      <div style="position:relative;height:180px"><canvas id="pChart" role="img" aria-label="Prep coverage stacked bar">Prep coverage.</canvas></div>
+    </div>
+    <div class="divider"></div>
+    <div><div class="bs-title">Assurance statement</div><div id="aStmt" style="font-size:12px;line-height:1.7;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px"></div></div>
+  </div>
+
+  <!-- THEMES -->
+  <div id="tTh" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:6px">
+      <div><div style="font-size:14px;font-weight:500">Recurring risk themes</div><div style="font-size:11px;color:var(--color-text-secondary)" id="thSub"></div></div>
+      <div id="thAct"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:11px" id="thSum"></div>
+    <div id="thList"></div>
+    <div style="margin-top:7px;font-size:11px;color:var(--color-text-tertiary)" id="thUn"></div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tOv" class="hidden">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:11px" id="mets"></div>
+    <div class="two-col">
+      <div class="card"><div class="sl">Posture distribution</div><div id="lpLeg" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;font-size:11px"></div><div style="position:relative;height:140px"><canvas id="lpChart" role="img" aria-label="Posture bar">Posture.</canvas></div></div>
+      <div class="card"><div class="sl">Criticality by dept</div><div id="ldLeg" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;font-size:11px"></div><div style="position:relative;height:140px"><canvas id="ldChart" role="img" aria-label="Dept crit bar">Dept.</canvas></div></div>
+    </div>
+  </div>
+
+  <!-- OWNERS -->
+  <div id="tOw" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px"><div class="sl" style="margin:0">Risk owners</div><div id="owAct"></div></div>
+    <div class="og" id="owGrid"></div>
+    <div id="owDet" class="hidden">
+      <div class="card" style="margin-bottom:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:6px">
+          <div style="display:flex;align-items:center;gap:10px" id="owDetH"></div>
+          <div style="display:flex;gap:5px"><button onclick="closeOwDet()"><i class="ti ti-arrow-left" style="font-size:12px" aria-hidden="true"></i> All owners</button><button id="eOwBtn" onclick="openEditOw()" class="hidden"><i class="ti ti-edit" style="font-size:12px" aria-hidden="true"></i> Edit</button></div>
+        </div>
+        <div class="two-col" style="margin-bottom:0">
+          <div><div class="sl">Assigned risks (<span id="owRC">0</span>)</div><div id="owRL"></div>
+            <div id="owAR" class="hidden" style="margin-top:7px;display:flex;gap:5px"><select id="owAS" style="flex:1;font-size:12px"></select><button onclick="assignR()" style="font-size:12px">Assign</button></div>
+          </div>
+          <div><div class="sl">Notes & status</div><div id="owCmts"></div>
+            <div id="owCA" class="hidden" style="margin-top:7px">
+              <select id="cRag" style="font-size:12px;width:100%;margin-bottom:5px"><option value="green">On track</option><option value="amber">Some concerns</option><option value="red">At risk</option></select>
+              <textarea id="cTxt" placeholder="Add a status note..." style="font-size:12px;width:100%;height:52px;margin-bottom:5px;resize:vertical"></textarea>
+              <button onclick="addCmt()" style="font-size:12px">Add note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEAT MAP -->
+  <div id="tHm" class="hidden">
+    <div class="card"><div class="sl">Risk heat map — criticality vs preparedness</div><div id="hmWrap"></div>
+      <div style="display:flex;gap:9px;margin-top:9px;font-size:11px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#FCEBEB;border:0.5px solid #E24B4A;display:inline-block"></span><span style="color:var(--color-text-secondary)">Prioritise</span></span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#FAEEDA;border:0.5px solid #EF9F27;display:inline-block"></span><span style="color:var(--color-text-secondary)">Monitor</span></span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#E6F1FB;border:0.5px solid #378ADD;display:inline-block"></span><span style="color:var(--color-text-secondary)">Audit</span></span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#EAF3DE;border:0.5px solid #639922;display:inline-block"></span><span style="color:var(--color-text-secondary)">Delegate</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCATTER -->
+  <div id="tSc" class="hidden">
+    <div class="card"><div class="sl">Criticality vs preparedness — bubble size = residual gap</div><div id="scLeg" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:7px;font-size:11px"></div><div style="position:relative;height:270px"><canvas id="scChart" role="img" aria-label="Scatter bubble chart">Scatter.</canvas></div></div>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="tRg" class="hidden">
+    <div class="card" style="padding:.7rem .9rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div class="sl" style="margin:0">Risk register — <span id="rCnt">0</span> shown</div><div style="display:flex;gap:5px" id="rgAct"></div></div>
+      <div style="font-size:10px;color:var(--color-text-tertiary);margin-bottom:7px">Prep: 1=weak · 2=developing · 3=established · 4=strong</div>
+      <div style="overflow-x:auto"><table><thead><tr>
+        <th style="width:60px">ID</th><th style="width:auto">Title</th><th style="width:46px">Score</th><th style="width:64px">Band</th><th style="width:40px">Prep</th><th style="width:60px">Appetite</th><th style="width:74px">Posture</th><th style="width:80px">Owner</th><th style="width:32px"></th>
+      </tr></thead><tbody id="rgBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="tLg" class="hidden"><div class="card"><div class="sl">Audit log</div><div id="lgList"></div></div></div>
+</div>
+
+<!-- EDIT RISK -->
+<div id="editMod" class="hidden"><div class="modal-bg"><div class="modal" style="width:390px">
+  <h3>Edit risk</h3>
+  <div class="fr"><label>Risk ID</label><input type="text" id="eId" readonly style="color:var(--color-text-tertiary)"></div>
+  <div class="fr"><label>Title</label><input type="text" id="eTi"></div>
+  <div class="fr"><label>Criticality (1–16)</label><input type="number" id="eCr" min="1" max="16" step="1"></div>
+  <div class="fr"><label>Criticality band</label><select id="eCb"><option>Critical</option><option>High</option><option>Moderate</option><option>Low</option></select></div>
+  <div class="fr"><label>Preparedness</label><select id="ePr"><option value="">— not yet assessed —</option><option value="1">1 — weak</option><option value="2">2 — developing</option><option value="3">3 — established</option><option value="4">4 — strong</option></select></div>
+  <div class="fr"><label>Appetite</label><select id="eAp"><option value="Yes">Yes</option><option value="No">No</option><option value="—">Unknown</option></select></div>
+  <div class="fr"><label>Posture</label><select id="ePo"><option>Prioritise</option><option>Audit</option><option>Monitor</option><option>Delegate</option><option value="—">Unknown</option></select></div>
+  <div class="fr"><label>Risk owner</label><select id="eOw"></select></div>
+  <div style="display:flex;gap:6px;margin-top:10px"><button onclick="saveEdit()" style="flex:1">Save</button><button onclick="closeEdit()">Cancel</button></div>
+  <div class="err" id="eErr"></div>
+</div></div></div>
+
+<!-- OWNER MODAL -->
+<div id="owMod" class="hidden"><div class="modal-bg"><div class="modal">
+  <h3 id="owModT">Add risk owner</h3>
+  <div class="fr"><label>Full name</label><input type="text" id="omN"></div>
+  <div class="fr"><label>Job title</label><input type="text" id="omR"></div>
+  <div class="fr"><label>Department</label><select id="omD"><option>GBI</option><option>MDLS</option><option>IT</option><option>HR</option><option>Finance</option><option>Ops</option><option>Estates</option><option>LCC</option><option>SCH</option><option>Pathogen</option><option>PBI</option><option>Executive</option></select></div>
+  <div class="fr"><label>Email</label><input type="text" id="omE"></div>
+  <div class="fr"><label>Avatar colour</label><select id="omC"><option value="teal">Teal</option><option value="purple">Purple</option><option value="amber">Amber</option><option value="coral">Coral</option><option value="blue">Blue</option><option value="green">Green</option></select></div>
+  <div style="display:flex;gap:6px;margin-top:10px"><button onclick="saveOw()" style="flex:1" id="owSaveB">Add owner</button><button onclick="closeOwMod()">Cancel</button></div>
+  <div class="err" id="owErr"></div>
+</div></div></div>
+
+<!-- THEME MODAL -->
+<div id="thMod" class="hidden"><div class="modal-bg"><div class="modal" style="width:450px">
+  <h3 id="thModT">Define risk theme</h3>
+  <div class="fr"><label>Theme name</label><input type="text" id="tmN" placeholder="e.g. Procurement challenges"></div>
+  <div class="fr"><label>Recurring pattern — what connects these risks?</label><textarea id="tmD" placeholder="Describe the common thread..."></textarea></div>
+  <div class="fr"><label>Lead owner (one per theme)</label><select id="tmO" style="width:100%;font-size:12px"><option value="">— unassigned —</option></select></div>
+  <div class="fr"><label>Assign risks</label><div id="tmRC" style="max-height:150px;overflow-y:auto;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:5px 7px;margin-top:3px;display:flex;flex-direction:column;gap:3px"></div></div>
+  <div style="display:flex;gap:6px;margin-top:10px"><button onclick="saveTheme()" style="flex:1" id="tmSB">Save theme</button><button onclick="closeThMod()">Cancel</button><button id="tmDB" onclick="delTheme()" style="color:#A32D2D;background:none;border:0.5px solid #E24B4A" class="hidden">Delete</button></div>
+  <div class="err" id="tmErr"></div>
+</div></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const US={steerco:{pw:'steer123',role:'board',name:'ERM Steer Co'},editor:{pw:'editor123',role:'editor',name:'Alex Editor'},viewer:{pw:'view123',role:'viewer',name:'Sam Viewer'},collab:{pw:'collab123',role:'collab',name:'Jordan Collab'},riskowner1:{pw:'owner123',role:'owner',name:'Dr. Owen Risk',dept:'IT'},riskowner2:{pw:'owner456',role:'owner',name:'Clare Finance',dept:'Finance'}};
+const PL={1:'1 — weak',2:'2 — developing',3:'3 — established',4:'4 — strong'};
+const DR=[{id:'GBI_1',title:'Support functions failure',crit:16,critBand:'Critical',prep:2,appetite:'Yes',posture:'Prioritise',owner:'owner-1'},{id:'GBI_2',title:'Ineffective procurement',crit:12,critBand:'High',prep:2,appetite:'Yes',posture:'Prioritise',owner:null},{id:'GBI_3',title:'Ineffective financial reporting',crit:12,critBand:'High',prep:1,appetite:'No',posture:'Prioritise',owner:null},{id:'GBI_4',title:'Ineffective LIMS / eLN',crit:12,critBand:'High',prep:2,appetite:'Yes',posture:'Prioritise',owner:null},{id:'GBI_5',title:'Ineffective compute infrastructure',crit:12,critBand:'High',prep:2,appetite:'Yes',posture:'Prioritise',owner:null},{id:'GBI_6',title:'Insufficient lab space access',crit:12,critBand:'High',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'MDLS_1',title:'External lab collaboration',crit:6,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'MDLS_2',title:'Lab availability',crit:9,critBand:'High',prep:null,appetite:'—',posture:'—',owner:null},{id:'MDLS_3',title:'Talent recruitment',crit:9,critBand:'High',prep:null,appetite:'—',posture:'—',owner:null},{id:'MDLS_4',title:'Scientific procurement',crit:9,critBand:'High',prep:null,appetite:'—',posture:'—',owner:null},{id:'Path_1',title:'Data availability',crit:6,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Audit',owner:null},{id:'Path_2',title:'Technical feasibility',crit:6,critBand:'Moderate',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'Path_3',title:'External dependencies',crit:6,critBand:'Moderate',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'Path_4',title:'Regulatory & clinical validation',crit:6,critBand:'Moderate',prep:1,appetite:'No',posture:'Prioritise',owner:null},{id:'LCC_1',title:'Breach of law / H&S / licensing',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:null},{id:'LCC_2',title:'Dependence on major partners',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Delegate',owner:null},{id:'LCC_3',title:'IP protection & confidentiality',crit:12,critBand:'High',prep:2,appetite:'Yes',posture:'Prioritise',owner:null},{id:'LCC_4',title:'Research governance',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:null},{id:'LCC_5',title:'Contractual compliance',crit:8,critBand:'Moderate',prep:2,appetite:'No',posture:'Prioritise',owner:null},{id:'IT_1',title:'Systemic cyber-attack',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-1'},{id:'IT_2',title:'IP / dataset theft (DLP)',crit:8,critBand:'Moderate',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-1'},{id:'IT_3',title:'Product & platform security',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-1'},{id:'IT_4',title:'Cyber-resilience & alerting',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-1'},{id:'IT_5',title:'Employee identity compromise',crit:8,critBand:'Moderate',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-1'},{id:'Ops_1',title:'Research governance / platform (1)',crit:12,critBand:'High',prep:null,appetite:'—',posture:'—',owner:null},{id:'Ops_2',title:'Research governance / platform (2)',crit:12,critBand:'High',prep:null,appetite:'—',posture:'—',owner:null},{id:'Ops_3',title:'Website availability',crit:4,critBand:'Low',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'Ops_4',title:'Protest on-site',crit:6,critBand:'Moderate',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'Ops_5',title:'Operational continuity',crit:9,critBand:'High',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'HR_1',title:'Oracle Fusion system failure',crit:4,critBand:'Low',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'HR_2',title:'Sponsorship system',crit:8,critBand:'Moderate',prep:4,appetite:'Yes',posture:'Audit',owner:null},{id:'HR_3',title:'Payroll',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Delegate',owner:null},{id:'HR_4',title:'Talent',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Delegate',owner:null},{id:'PBI_1',title:'Talent acquisition & integration',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'PBI_2',title:'Research infrastructure & compliance',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'PBI_3',title:'Commercial, legal & contracting',crit:4,critBand:'Low',prep:null,appetite:'—',posture:'—',owner:null},{id:'PBI_4',title:'Scientific strategy & feasibility',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'PBI_5',title:'IP ownership & value',crit:3,critBand:'Low',prep:null,appetite:'—',posture:'—',owner:null},{id:'SCH_1',title:'Risk of data breach',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Audit',owner:null},{id:'SCH_2',title:'Exposure of young people',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Audit',owner:null},{id:'SCH_3',title:'Reputational risk — scholarship',crit:8,critBand:'Moderate',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'SCH_4',title:'Scholarship funding stopped',crit:4,critBand:'Low',prep:2,appetite:'Yes',posture:'Monitor',owner:null},{id:'SCH_5',title:'Poor university stakeholder relations',crit:8,critBand:'Moderate',prep:3,appetite:'Yes',posture:'Delegate',owner:null},{id:'EST_1',title:'Power resilience failure',crit:2,critBand:'Low',prep:null,appetite:'—',posture:'—',owner:null},{id:'EST_2',title:'Capital project governance failure',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'EST_3',title:'CDM / construction safety',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'EST_4',title:'Infrastructure design failure',crit:8,critBand:'Moderate',prep:null,appetite:'—',posture:'—',owner:null},{id:'EST_5',title:'Unauthorised access / org complexity',crit:9,critBand:'High',prep:3,appetite:'No',posture:'Audit',owner:null},{id:'FIN_1',title:'Cash flow / funding shortfall',crit:4,critBand:'Low',prep:3,appetite:'Yes',posture:'Delegate',owner:'owner-2'},{id:'FIN_2',title:'Statutory financial compliance',crit:6,critBand:'Moderate',prep:4,appetite:'No',posture:'Audit',owner:'owner-2'},{id:'FIN_3',title:'Financial controls & governance',crit:12,critBand:'High',prep:3,appetite:'No',posture:'Audit',owner:'owner-2'},{id:'FIN_4',title:'Finance systems & infrastructure',crit:12,critBand:'High',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-2'},{id:'FIN_5',title:'Financial planning & strategy',crit:8,critBand:'Moderate',prep:2,appetite:'No',posture:'Prioritise',owner:'owner-2'}];
+const DO=[{id:'owner-1',name:'Dr. Owen Risk',role:'Head of IT & Cyber Security',dept:'IT',email:'o.risk@eit.org',color:'teal',username:'riskowner1'},{id:'owner-2',name:'Clare Finance',role:'Director of Finance',dept:'Finance',email:'c.finance@eit.org',color:'purple',username:'riskowner2'}];
+const DT=[{id:'th-1',name:'Procurement challenges',desc:'Recurring procurement risk across scientific, operational and financial functions — including ineffective supplier management, single-source dependency and inadequate purchasing governance.',owner:'owner-2',risks:['GBI_2','MDLS_4','LCC_2','LCC_5','PBI_3']},{id:'th-2',name:'Cyber security & data protection',desc:'Systemic exposure to cyber threats, data loss, platform vulnerabilities and identity compromise — amplified by the volume of high-criticality risks outside appetite in this cluster.',owner:'owner-1',risks:['IT_1','IT_2','IT_3','IT_4','IT_5','SCH_1','GBI_4']},{id:'th-3',name:'Governance & compliance',desc:'Repeated governance shortfalls across research, legal, regulatory and financial compliance — in aggregate indicating a structural challenge requiring board-level attention.',owner:'owner-2',risks:['LCC_1','LCC_3','LCC_4','Path_4','FIN_2','FIN_3','Ops_1','Ops_2']},{id:'th-4',name:'Research infrastructure & capability',desc:'Risks to physical and digital research infrastructure — lab access, compute, LIMS and continuity — that collectively threaten EIT\'s ability to deliver science at pace.',owner:'owner-1',risks:['GBI_1','GBI_5','GBI_6','MDLS_2','Ops_5','EST_2','EST_4','PBI_2']},{id:'th-5',name:'Talent & people capability',desc:'Cross-functional talent risk covering recruitment, retention, payroll and capability — which if unaddressed compounds delivery risk across research and corporate functions.',owner:null,risks:['MDLS_3','HR_1','HR_3','HR_4','PBI_1','GBI_2']},{id:'th-6',name:'Financial sustainability & controls',desc:'Risks around financial planning, reporting, systems and controls — several outside appetite — which in aggregate elevate the financial risk profile to a priority posture.',owner:'owner-2',risks:['FIN_1','FIN_4','FIN_5','GBI_3','LCC_5']},{id:'th-7',name:'IP & data integrity',desc:'IP, dataset integrity and confidentiality risks spanning IT, legal, research and commercial functions — with shared exposure around leakage, theft and contractual misalignment.',owner:'owner-1',risks:['IT_2','LCC_3','PBI_5','SCH_1','Path_1']}];
+
+let S=null,editId=null,editOwId=null,viewOwId=null,editThId=null;
+let lpC=null,ldC=null,scC=null,doC=null,prC=null;
+let AF={d:'all',p:'all',a:'all'};
+
+async function ld(k,d){try{const r=await window.storage.get(k);return r?JSON.parse(r.value):JSON.parse(JSON.stringify(d));}catch(e){return JSON.parse(JSON.stringify(d));}}
+async function sv(k,v){try{await window.storage.set(k,JSON.stringify(v));}catch(e){}}
+const lR=()=>ld('e6r',DR),sR=v=>sv('e6r',v);
+const lO=()=>ld('e6o',DO),sO=v=>sv('e6o',v);
+const lT=()=>ld('e6t',DT),sT=v=>sv('e6t',v);
+const lC=()=>ld('e6c',{}),sC=v=>sv('e6c',v);
+async function lL(){try{const r=await window.storage.get('e6l');return r?JSON.parse(r.value):[];}catch(e){return[];}}
+async function aL(e){try{const l=await lL();l.unshift(e);if(l.length>150)l.splice(150);await sv('e6l',l);}catch(e){}}
+
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const pBg=p=>({Prioritise:'#FCEBEB',Monitor:'#FAEEDA',Audit:'#E6F1FB',Delegate:'#EAF3DE'}[p]||'#F1EFE8');
+const pCl=p=>({Prioritise:'#A32D2D',Monitor:'#854F0B',Audit:'#185FA5',Delegate:'#3B6D11'}[p]||'#5F5E5A');
+const pBr=p=>({Prioritise:'#E24B4A',Monitor:'#EF9F27',Audit:'#378ADD',Delegate:'#639922'}[p]||'#B4B2A9');
+const pH=p=>({Prioritise:'#E24B4A',Audit:'#378ADD',Monitor:'#BA7517',Delegate:'#639922'}[p]||'#888');
+const pc=p=>({Prioritise:'b-p',Monitor:'b-m',Audit:'b-a',Delegate:'b-d'}[p]||'');
+const cc=b=>({Critical:'b-crit',High:'b-high',Moderate:'b-mod',Low:'b-low'}[b]||'');
+const pl=v=>v!==null?PL[v]||v:'—';
+
+function aggP(tr){const sum=tr.reduce((s,r)=>s+r.crit,0);const pc2=tr.filter(r=>r.posture==='Prioritise').length;const out=tr.filter(r=>r.appetite==='No').length;const wp=tr.filter(r=>r.prep!==null);const ap=wp.length>0?wp.reduce((s,r)=>s+r.prep,0)/wp.length:0;let posture;if(sum>=50||pc2>=3||out>tr.length/2)posture='Prioritise';else if(sum>=28||pc2>0)posture='Audit';else if(ap>=3)posture='Delegate';else posture='Monitor';return{posture,sum,pc:pc2,out,ap};}
+
+function doLogin(){const u=document.getElementById('lu').value.trim().toLowerCase();const p=document.getElementById('lp').value;const user=US[u];document.getElementById('le').textContent='';if(!user||user.pw!==p){document.getElementById('le').textContent='Invalid credentials.';return;}S={username:u,...user};document.getElementById('loginView').classList.add('hidden');document.getElementById('dashView').classList.remove('hidden');const av=document.getElementById('ua');av.textContent=ini(S.name);av.className='av av-'+(S.role==='board'?'board':S.role==='owner'?'teal':S.role);av.style.cssText='width:22px;height:22px;font-size:9px';document.getElementById('un').textContent=S.name;const rb=document.getElementById('ur');rb.textContent={board:'ERM Steer Co',editor:'editor',viewer:'viewer',collab:'collaborator',owner:'risk owner'}[S.role]||S.role;rb.className='badge b-'+S.role;if(S.role==='owner'||S.role==='board')document.getElementById('gf').classList.add('hidden');aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:'Signed in'});if(S.role==='owner')sTab(document.querySelectorAll('.nav-tab')[3],'tOw');else sTab(document.querySelectorAll('.nav-tab')[0],'tB');}
+function doLogout(){aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:'Signed out'});S=null;document.getElementById('dashView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');document.getElementById('lu').value='';document.getElementById('lp').value='';document.getElementById('gf').classList.remove('hidden');}
+function sTab(el,id){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');['tB','tTh','tOv','tOw','tHm','tSc','tRg','tLg'].forEach(i=>document.getElementById(i).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='tB')rBoard();if(id==='tTh')rThemes();if(id==='tOv')rAll();if(id==='tOw')rOwners();if(id==='tHm')rHeatmap();if(id==='tSc')rScatter();if(id==='tRg')rReg();if(id==='tLg')rLog();}
+function applyF(){AF.d=document.getElementById('fD').value;AF.p=document.getElementById('fP').value;AF.a=document.getElementById('fA').value;rAll();}
+async function gF(){const risks=await lR();if(S&&S.role==='owner'){const owners=await lO();const mo=owners.find(o=>o.username===S.username);return mo?risks.filter(r=>r.owner===mo.id):[];}return risks.filter(r=>{const d=r.id.split('_')[0];if(AF.d!=='all'&&d!==AF.d)return false;if(AF.p!=='all'&&r.posture!==AF.p)return false;if(AF.a!=='all'&&r.appetite!==AF.a)return false;return true;});}
+
+async function rBoard(){
+  const [risks,owners]=await Promise.all([lR(),lO()]);
+  const now=new Date();document.getElementById('bDate').textContent='As at '+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const scored=risks.filter(r=>r.posture!=='—');const wp=risks.filter(r=>r.prep!==null);const pctP=Math.round((wp.length/risks.length)*100);const outApp=risks.filter(r=>r.appetite==='No').length;const pctO=Math.round((outApp/risks.length)*100);const cH=risks.filter(r=>r.critBand==='Critical'||r.critBand==='High').length;const depts=[...new Set(risks.map(r=>r.id.split('_')[0]))].sort();
+  document.getElementById('bGlance').innerHTML=`<div class="bstat"><div class="bstat-v">${risks.length}</div><div class="bstat-l">Total risks</div><div class="bstat-sub">all functions</div></div><div class="bstat" style="border:0.5px solid #E24B4A;background:#FCEBEB"><div class="bstat-v" style="color:#A32D2D">${risks.filter(r=>r.posture==='Prioritise').length}</div><div class="bstat-l" style="color:#A32D2D">Prioritise</div><div class="bstat-sub" style="color:#C05050">immediate action</div></div><div class="bstat" style="border:0.5px solid #EF9F27;background:#FAEEDA"><div class="bstat-v" style="color:#854F0B">${outApp}</div><div class="bstat-l" style="color:#854F0B">Outside appetite</div><div class="bstat-sub" style="color:#A0622A">${pctO}% of portfolio</div></div><div class="bstat"><div class="bstat-v" style="color:#185FA5">${cH}</div><div class="bstat-l">High / critical</div><div class="bstat-sub">score ≥9</div></div><div class="bstat"><div class="bstat-v" style="color:var(--color-text-tertiary)">${risks.length-scored.length}</div><div class="bstat-l">Incomplete</div><div class="bstat-sub">${pctP}% prep captured</div></div>`;
+  const inA=risks.filter(r=>r.appetite==='Yes').length,unkA=risks.filter(r=>r.appetite==='—').length;
+  if(doC)doC.destroy();document.getElementById('dCtr').innerHTML=`<div style="font-size:14px;font-weight:500;color:#A32D2D">${pctO}%</div><div style="font-size:9px;color:var(--color-text-secondary)">outside</div>`;
+  doC=new Chart(document.getElementById('dChart'),{type:'doughnut',data:{labels:['Within','Outside','Unknown'],datasets:[{data:[inA,outApp,unkA],backgroundColor:['#639922','#E24B4A','#B4B2A9'],borderWidth:0,hoverOffset:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>`${c.label}: ${c.raw}`}}}}});
+  document.getElementById('dLeg').innerHTML=[['#639922','Within appetite',inA],['#E24B4A','Outside appetite',outApp],['#B4B2A9','Unknown',unkA]].map(([c,l,v])=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:5px"><span style="width:8px;height:8px;border-radius:2px;background:${c};flex-shrink:0"></span><span style="color:var(--color-text-secondary);font-size:11px">${l}</span><span style="margin-left:auto;font-weight:500;font-size:11px">${v}</span></div>`).join('');
+  const grps={Prioritise:[],Audit:[],Monitor:[],Delegate:[]};risks.forEach(r=>{if(grps[r.posture])grps[r.posture].push(r);});
+  const tIds=g=>grps[g].sort((a,b)=>b.crit-a.crit).slice(0,4).map(r=>r.id).join(', ')+(grps[g].length>4?` +${grps[g].length-4}`:'');
+  document.getElementById('qPc').textContent=grps.Prioritise.length;document.getElementById('qPr').textContent=grps.Prioritise.length?tIds('Prioritise'):'None';
+  document.getElementById('qAc').textContent=grps.Audit.length;document.getElementById('qAr').textContent=grps.Audit.length?tIds('Audit'):'None';
+  document.getElementById('qDc').textContent=grps.Delegate.length;document.getElementById('qDr').textContent=grps.Delegate.length?tIds('Delegate'):'None';
+  document.getElementById('qMc').textContent=grps.Monitor.length;document.getElementById('qMr').textContent=grps.Monitor.length?tIds('Monitor'):'None';
+  document.getElementById('dProf').innerHTML=`<div style="display:grid;grid-template-columns:72px 1fr 46px 56px 58px 52px 52px;font-size:10px;font-weight:500;color:var(--color-text-tertiary);padding:4px 5px;border-bottom:0.5px solid var(--color-border-tertiary)"><div>Dept</div><div style="text-align:center">Avg score</div><div style="text-align:center">Risks</div><div style="text-align:center">Prioritise</div><div style="text-align:center">Outside app.</div><div style="text-align:center">Incomplete</div><div style="text-align:center">RAG</div></div>`+depts.map(d=>{const dr=risks.filter(r=>r.id.startsWith(d));const out=dr.filter(r=>r.appetite==='No').length;const pri=dr.filter(r=>r.posture==='Prioritise').length;const inc=dr.filter(r=>r.posture==='—').length;const avg=dr.length>0?Math.round(dr.reduce((s,r)=>s+r.crit,0)/dr.length):0;let rag='green';if(pri>2||out>dr.length*0.5)rag='red';else if(pri>0||out>0||inc>dr.length*0.4)rag='amber';const rCls={red:'rag-r',amber:'rag-a',green:'rag-g'}[rag];const rLbl={red:'At risk',amber:'Monitor',green:'On track'}[rag];const bW=Math.round((avg/16)*100);const bC=avg>=12?'#E24B4A':avg>=8?'#EF9F27':'#639922';return `<div style="display:grid;grid-template-columns:72px 1fr 46px 56px 58px 52px 52px;padding:5px 5px;border-bottom:0.5px solid var(--color-border-tertiary);align-items:center"><div style="font-weight:500;font-size:11px">${d}</div><div style="padding:0 6px"><div style="background:var(--color-background-secondary);border-radius:3px;height:6px;overflow:hidden"><div style="width:${bW}%;height:6px;background:${bC};border-radius:3px"></div></div><div style="font-size:9px;color:var(--color-text-tertiary);margin-top:1px">${avg}/16</div></div><div style="text-align:center;font-size:11px">${dr.length}</div><div style="text-align:center"><span style="color:${pri>0?'#A32D2D':'var(--color-text-tertiary)'};font-weight:${pri>0?500:400};font-size:11px">${pri}</span></div><div style="text-align:center"><span style="color:${out>0?'#854F0B':'var(--color-text-tertiary)'};font-weight:${out>0?500:400};font-size:11px">${out}</span></div><div style="text-align:center;font-size:11px;color:var(--color-text-tertiary)">${inc}</div><div style="text-align:center"><span class="rag-pill ${rCls}">${rLbl}</span></div></div>`;}).join('');
+  const priRisks=risks.filter(r=>(r.critBand==='Critical'||r.critBand==='High')&&r.appetite==='No').sort((a,b)=>b.crit-a.crit);
+  document.getElementById('mRO').innerHTML=priRisks.length===0?'<div style="padding:11px 9px;font-size:12px;color:var(--color-text-tertiary)">No high/critical outside-appetite risks.</div>':priRisks.map((r,i)=>{const o=owners.find(x=>x.id===r.owner);const isL=i===priRisks.length-1;const rC=`<div style="padding:7px 9px;border-right:0.5px solid var(--color-border-tertiary)"><div style="display:flex;align-items:center;gap:5px;margin-bottom:2px"><span style="font-family:var(--font-mono);font-size:10px;color:var(--color-text-tertiary)">${r.id}</span><span class="badge ${cc(r.critBand)}">${r.critBand}</span><span class="badge b-no" style="font-size:9px">Outside appetite</span></div><div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.title}</div><div style="font-size:10px;color:var(--color-text-tertiary);margin-top:1px">Score ${r.crit} · Prep ${r.prep!==null?PL[r.prep]||r.prep:'—'}</div></div>`;const oC=o?`<div style="padding:7px 9px;display:flex;align-items:center;gap:7px"><div class="av av-${o.color}" style="width:26px;height:26px;font-size:10px;flex-shrink:0">${ini(o.name)}</div><div><div style="font-size:12px;font-weight:500">${o.name}</div><div style="font-size:10px;color:var(--color-text-secondary)">${o.role}</div><div style="font-size:10px;color:var(--color-text-tertiary)">${o.dept}</div></div></div>`:`<div style="padding:7px 9px;display:flex;align-items:center;gap:5px"><div style="width:26px;height:26px;border-radius:50%;border:0.5px dashed var(--color-border-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-user" style="font-size:12px;color:var(--color-text-tertiary)" aria-hidden="true"></i></div><div style="font-size:11px;color:var(--color-text-tertiary)">Unassigned — owner needed</div></div>`;return `<div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:${isL?'none':'0.5px solid var(--color-border-tertiary)'}">${rC}${oC}</div>`;}).join('');
+  document.getElementById('pScale').innerHTML=`<div class="pp"><div class="pb2" style="background:#F09595"></div><div style="color:var(--color-text-tertiary);font-size:10px">1 — weak</div></div><div class="pp"><div class="pb2" style="background:#EF9F27"></div><div style="color:var(--color-text-tertiary);font-size:10px">2 — developing</div></div><div class="pp"><div class="pb2" style="background:#85B7EB"></div><div style="color:var(--color-text-tertiary);font-size:10px">3 — established</div></div><div class="pp"><div class="pb2" style="background:#639922"></div><div style="color:var(--color-text-tertiary);font-size:10px">4 — strong</div></div><div style="flex:2;display:flex;align-items:center;font-size:10px;color:var(--color-text-tertiary);padding-left:6px">Grey = not yet assessed</div>`;
+  const p1=depts.map(d=>risks.filter(r=>r.id.startsWith(d)&&r.prep===1).length),p2=depts.map(d=>risks.filter(r=>r.id.startsWith(d)&&r.prep===2).length),p3=depts.map(d=>risks.filter(r=>r.id.startsWith(d)&&r.prep===3).length),p4=depts.map(d=>risks.filter(r=>r.id.startsWith(d)&&r.prep===4).length),pN=depts.map(d=>risks.filter(r=>r.id.startsWith(d)&&r.prep===null).length);
+  if(prC)prC.destroy();prC=new Chart(document.getElementById('pChart'),{type:'bar',data:{labels:depts,datasets:[{label:'1',data:p1,backgroundColor:'#F09595',borderWidth:0},{label:'2',data:p2,backgroundColor:'#EF9F27',borderWidth:0},{label:'3',data:p3,backgroundColor:'#85B7EB',borderWidth:0},{label:'4',data:p4,backgroundColor:'#639922',borderWidth:0},{label:'—',data:pN,backgroundColor:'#D3D1C7',borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#888',font:{size:10}}},y:{stacked:true,grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:10},stepSize:1},beginAtZero:true}}}});
+  const ownedC=risks.filter(r=>r.owner).length;
+  document.getElementById('aStmt').innerHTML=`The EIT risk register contains <strong>${risks.length} identified risks</strong> across ${depts.length} functional areas. Of these, <strong>${risks.filter(r=>r.posture==='Prioritise').length} require immediate prioritisation</strong> and <strong>${outApp} sit outside the organisation's stated risk appetite</strong> (${pctO}% of the portfolio). ${cH} risks are rated high or critical severity. Preparedness data — scored 1 (weak) to 4 (strong) — has been captured for ${wp.length} risks (${pctP}%), with the remainder pending assessment.<br><br>${risks.filter(r=>r.posture==='Audit').length} risks are under active audit and ${risks.filter(r=>r.posture==='Delegate').length} have been appropriately delegated. ${owners.length>0?`Formal risk ownership is assigned for ${ownedC} risks across ${owners.length} named owners.`:'Formal risk ownership assignment is recommended as a priority governance action.'}<br><br><span style="color:var(--color-text-tertiary)">Auto-generated from live register data · ${now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span>`;
+}
+
+async function rThemes(){
+  const [risks,owners,themes]=await Promise.all([lR(),lO(),lT()]);
+  const isEd=S&&S.role==='editor';
+  document.getElementById('thSub').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' · '+themes.length+' recurring themes across '+risks.length+' risks';
+  document.getElementById('thAct').innerHTML=isEd?'<button onclick="openAddTh()"><i class="ti ti-plus" style="font-size:12px" aria-hidden="true"></i> Add theme</button>':'';
+  const tidS=new Set(themes.flatMap(t=>t.risks));const unth=risks.filter(r=>!tidS.has(r.id));
+  const aggs=themes.map(t=>aggP(risks.filter(r=>t.risks.includes(r.id))));
+  const totPT=aggs.filter(a=>a.posture==='Prioritise').length,totOut=aggs.reduce((s,a)=>s+a.out,0),totSum=aggs.reduce((s,a)=>s+a.sum,0),totPC=aggs.reduce((s,a)=>s+a.pc,0);
+  document.getElementById('thSum').innerHTML=`<div class="bstat"><div class="bstat-v">${themes.length}</div><div class="bstat-l">Recurring themes</div></div><div class="bstat" style="background:#FCEBEB;border:0.5px solid #E24B4A"><div class="bstat-v" style="color:#A32D2D">${totPT}</div><div class="bstat-l" style="color:#A32D2D">Themes → Prioritise</div><div class="bstat-sub" style="color:#C05050">${totPC} risks escalating</div></div><div class="bstat" style="background:#FAEEDA;border:0.5px solid #EF9F27"><div class="bstat-v" style="color:#854F0B">${totOut}</div><div class="bstat-l" style="color:#854F0B">Outside appetite</div></div><div class="bstat"><div class="bstat-v">${totSum}</div><div class="bstat-l">∑ aggregate score</div></div>`;
+  const ord={Prioritise:0,Audit:1,Monitor:2,Delegate:3};
+  const sorted=themes.map((t,i)=>({t,a:aggs[i]})).sort((x,y)=>(ord[x.a.posture]||9)-(ord[y.a.posture]||9));
+  document.getElementById('thList').innerHTML=sorted.map(({t,a})=>{
+    const {posture,sum,pc:pCnt,out}=a;const tR=risks.filter(r=>t.risks.includes(r.id));const lo=owners.find(o=>o.id===t.owner);const mx=tR.length>0?Math.max(...tR.map(r=>r.crit)):0;const bW=Math.min(100,Math.round((sum/120)*100));
+    const eb=pCnt>0||out>0?`<div style="background:#FCEBEB;border:0.5px solid #E24B4A;border-radius:var(--border-radius-md);padding:5px 9px;font-size:11px;color:#A32D2D;margin-bottom:8px;line-height:1.5"><strong>Escalation signal:</strong> ${pCnt>0?`${pCnt} risk${pCnt!==1?'s':''} individually rated <strong>Prioritise</strong>.`:''} ${out>0?`${out} outside appetite.`:''} Aggregate ∑${sum} → <strong>${posture}</strong> at board level.</div>`:'';
+    const chips=tR.sort((a,b)=>b.crit-a.crit).map(r=>`<span class="rc" title="${r.title}"><span class="badge ${pc(r.posture)}" style="font-size:8px;padding:1px 3px">${r.posture!=='—'?r.posture[0]:'?'}</span><span style="font-family:var(--font-mono);font-size:10px">${r.id}</span><span style="color:var(--color-text-secondary);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.title}</span><span style="color:var(--color-text-tertiary);font-weight:500">${r.crit}</span>${r.appetite==='No'?'<span style="color:#A32D2D;font-size:9px">✕</span>':''}</span>`).join('');
+    const ob=lo?`<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div class="av av-${lo.color}" style="width:28px;height:28px;font-size:10px">${ini(lo.name)}</div><div><div style="font-size:12px;font-weight:500">${lo.name}</div><div style="font-size:10px;color:var(--color-text-secondary)">${lo.role}</div><div style="font-size:10px;color:var(--color-text-tertiary)">${lo.dept}</div></div></div>`:`<div style="padding:6px 8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:5px"><i class="ti ti-user-exclamation" style="font-size:13px;color:#854F0B" aria-hidden="true"></i> No lead owner assigned</div>`;
+    return `<div class="tc" style="border-left:3px solid ${pBr(posture)}"><div class="th" onclick="togTB('${t.id}')"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px"><span style="font-size:12px;font-weight:500">${t.name}</span><span class="badge ${pc(posture)}">${posture}</span>${pCnt>0?`<span style="font-size:10px;color:#A32D2D;background:#FCEBEB;padding:1px 5px;border-radius:10px;border:0.5px solid #E24B4A">${pCnt} escalate</span>`:''} ${out>0?`<span style="font-size:10px;color:#854F0B;background:#FAEEDA;padding:1px 5px;border-radius:10px">${out} outside appetite</span>`:''}</div><div style="display:flex;align-items:center;gap:6px"><div class="sb-bg"><div class="sb" style="width:${bW}%;background:${pH(posture)}"></div></div><span style="font-size:10px;color:var(--color-text-tertiary);white-space:nowrap">∑${sum} · peak ${mx} · ${tR.length} risk${tR.length!==1?'s':''}</span></div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${lo?`<div class="av av-${lo.color}" style="width:20px;height:20px;font-size:8px" title="${lo.name}">${ini(lo.name)}</div>`:'<div style="width:20px;height:20px;border-radius:50%;border:0.5px dashed #B4B2A9;display:flex;align-items:center;justify-content:center"><i class="ti ti-user" style="font-size:11px;color:var(--color-text-tertiary)" aria-hidden="true"></i></div>'}${isEd?`<button onclick="event.stopPropagation();openEditTh('${t.id}')" style="padding:2px 4px;font-size:11px"><i class="ti ti-edit" style="font-size:11px" aria-hidden="true"></i></button>`:''}<span id="ti-${t.id}" style="font-size:10px;color:var(--color-text-tertiary)">▼</span></div></div><div id="tb-${t.id}" class="hidden"><div class="tb">${eb}<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:9px"><div><div style="font-size:10px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px">Lead owner</div>${ob}</div><div><div style="font-size:10px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px">Recurring pattern</div><div style="font-size:11px;color:var(--color-text-secondary);line-height:1.6">${t.desc||'No description.'}</div></div></div><div style="font-size:10px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Constituent risks <span style="font-weight:400;color:var(--color-text-tertiary)">sorted by score · ✕ = outside appetite</span></div><div style="display:flex;flex-wrap:wrap">${chips||'<span style="font-size:11px;color:var(--color-text-tertiary)">No risks assigned.</span>'}</div></div></div></div>`;
+  }).join('');
+  document.getElementById('thUn').innerHTML=unth.length>0?`<i class="ti ti-info-circle" style="font-size:11px;vertical-align:-1px" aria-hidden="true"></i> ${unth.length} risk${unth.length!==1?'s':''} not yet in a theme: ${unth.slice(0,8).map(r=>r.id).join(', ')}${unth.length>8?` +${unth.length-8} more`:''}`:`<i class="ti ti-circle-check" style="font-size:11px;color:#639922;vertical-align:-1px" aria-hidden="true"></i> All risks assigned to at least one theme.`;
+}
+function togTB(id){const el=document.getElementById('tb-'+id);const ic=document.getElementById('ti-'+id);if(el.classList.contains('hidden')){el.classList.remove('hidden');ic.textContent='▲';}else{el.classList.add('hidden');ic.textContent='▼';}}
+
+async function rAll(){
+  const data=await gF();const sc=data.filter(r=>r.posture!=='—');
+  document.getElementById('mets').innerHTML=`<div class="bstat"><div class="bstat-v">${data.length}</div><div class="bstat-l">Total risks</div></div><div class="bstat"><div class="bstat-v" style="color:#A32D2D">${sc.filter(r=>r.posture==='Prioritise').length}</div><div class="bstat-l">Prioritise</div></div><div class="bstat"><div class="bstat-v" style="color:#854F0B">${data.filter(r=>r.appetite==='No').length}</div><div class="bstat-l">Outside appetite</div></div><div class="bstat"><div class="bstat-v" style="color:var(--color-text-tertiary)">${data.filter(r=>r.posture==='—').length}</div><div class="bstat-l">Incomplete</div></div>`;
+  const labs=['Prioritise','Audit','Monitor','Delegate'],cols=['#E24B4A','#378ADD','#BA7517','#639922'],vals=labs.map(l=>sc.filter(r=>r.posture===l).length);
+  document.getElementById('lpLeg').innerHTML=labs.map((l,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:${cols[i]}"></span><span style="color:var(--color-text-secondary)">${l} (${vals[i]})</span></span>`).join('');
+  if(lpC)lpC.destroy();lpC=new Chart(document.getElementById('lpChart'),{type:'bar',data:{labels:labs,datasets:[{data:vals,backgroundColor:cols,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#888',font:{size:10}}},y:{grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:10},stepSize:1},beginAtZero:true}}}});
+  const depts=[...new Set(data.map(r=>r.id.split('_')[0]))],bands=['Critical','High','Moderate','Low'],bC=['#E24B4A','#EF9F27','#378ADD','#639922'];
+  const ds=bands.map((b,i)=>({label:b,data:depts.map(d=>data.filter(r=>r.id.startsWith(d)&&r.critBand===b).length),backgroundColor:bC[i],borderWidth:0}));
+  document.getElementById('ldLeg').innerHTML=bands.map((b,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:${bC[i]}"></span><span style="color:var(--color-text-secondary)">${b}</span></span>`).join('');
+  const wH=Math.max(140,depts.length*22+50);document.getElementById('ldChart').parentElement.style.height=wH+'px';
+  if(ldC)ldC.destroy();ldC=new Chart(document.getElementById('ldChart'),{type:'bar',data:{labels:depts,datasets:ds},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:10},stepSize:1}},y:{stacked:true,grid:{display:false},ticks:{color:'#888',font:{size:10}}}}}});
+}
+
+async function rOwners(){
+  const [owners,risks]=await Promise.all([lO(),lR()]);const isEd=S&&S.role==='editor';const isOw=S&&S.role==='owner';
+  document.getElementById('owAct').innerHTML=isEd?'<button onclick="openAddOw()"><i class="ti ti-plus" style="font-size:12px" aria-hidden="true"></i> Add owner</button>':'';
+  document.getElementById('owGrid').classList.remove('hidden');document.getElementById('owDet').classList.add('hidden');
+  if(isOw){const mo=owners.find(o=>o.username===S.username);if(mo){openOwDet(mo.id);return;}}
+  document.getElementById('owGrid').innerHTML=owners.map(o=>{const as=risks.filter(r=>r.owner===o.id);const pct=as.length>0?Math.round((as.filter(r=>r.prep!==null).length/as.length)*100):0;const hi=as.filter(r=>r.critBand==='High'||r.critBand==='Critical').length;return `<div class="oc" onclick="openOwDet('${o.id}')"><div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><div class="av av-${o.color}" style="width:32px;height:32px;font-size:12px">${ini(o.name)}</div><div style="overflow:hidden"><div style="font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.name}</div><div style="font-size:11px;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.role}</div></div></div><div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px">${o.dept} · ${as.length} risk${as.length!==1?'s':''}${hi>0?' · <span style="color:#854F0B">'+hi+' high+</span>':''}</div><div style="font-size:10px;color:var(--color-text-tertiary);margin-bottom:2px">Prep: ${pct}%</div><div class="pb-bg"><div class="pb" style="width:${pct}%;background:${pct>75?'#639922':pct>40?'#BA7517':'#E24B4A'}"></div></div></div>`;}).join('');
+}
+async function openOwDet(oid){
+  viewOwId=oid;const [owners,risks,cmts]=await Promise.all([lO(),lR(),lC()]);const o=owners.find(x=>x.id===oid);if(!o)return;
+  const isEd=S&&S.role==='editor';const isTh=S&&S.role==='owner'&&S.username===o.username;const canC=isEd||isTh||(S&&S.role==='collab');
+  document.getElementById('owGrid').classList.add('hidden');document.getElementById('owDet').classList.remove('hidden');
+  if(isEd)document.getElementById('eOwBtn').classList.remove('hidden');else document.getElementById('eOwBtn').classList.add('hidden');
+  document.getElementById('owDetH').innerHTML=`<div class="av av-${o.color}" style="width:40px;height:40px;font-size:14px">${ini(o.name)}</div><div><div style="font-size:13px;font-weight:500">${o.name}</div><div style="font-size:11px;color:var(--color-text-secondary)">${o.role}</div><div style="font-size:10px;color:var(--color-text-tertiary)">${o.dept} · ${o.email}</div></div>`;
+  const as=risks.filter(r=>r.owner===oid);document.getElementById('owRC').textContent=as.length;
+  document.getElementById('owRL').innerHTML=as.length===0?'<div style="font-size:12px;color:var(--color-text-tertiary)">No risks assigned.</div>':as.map(r=>`<div class="rm"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span style="font-family:var(--font-mono);font-size:10px;color:var(--color-text-tertiary)">${r.id}</span><span class="badge ${pc(r.posture)}" style="font-size:9px">${r.posture!=='—'?r.posture:'TBC'}</span>${isEd?`<button onclick="unassR('${r.id}')" style="padding:1px 3px;font-size:10px"><i class="ti ti-x" style="font-size:9px" aria-hidden="true"></i></button>`:''}</div><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;margin-top:2px">${r.title}</div><div style="font-size:10px;color:var(--color-text-tertiary);margin-top:1px">Score ${r.crit} · ${r.critBand} · Prep ${pl(r.prep)}</div></div>`).join('');
+  if(isEd){const ua=risks.filter(r=>!r.owner);document.getElementById('owAR').classList.remove('hidden');document.getElementById('owAS').innerHTML='<option value="">— select risk —</option>'+ua.map(r=>`<option value="${r.id}">${r.id}: ${r.title.slice(0,36)}</option>`).join('');}else document.getElementById('owAR').classList.add('hidden');
+  const oc=(cmts[oid]||[]);const rC={green:'#639922',amber:'#BA7517',red:'#A32D2D'};const rL={green:'On track',amber:'Some concerns',red:'At risk'};
+  document.getElementById('owCmts').innerHTML=oc.length===0?'<div style="font-size:12px;color:var(--color-text-tertiary)">No notes yet.</div>':oc.map(c=>`<div class="cmt"><div class="cmm"><span style="width:7px;height:7px;border-radius:50%;background:${rC[c.rag]||'#888'};display:inline-block;vertical-align:middle;margin-right:3px"></span><span style="color:${rC[c.rag]};font-weight:500">${rL[c.rag]||c.rag}</span> · ${c.user} · ${new Date(c.ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}</div><div>${c.text}</div></div>`).join('');
+  if(canC)document.getElementById('owCA').classList.remove('hidden');else document.getElementById('owCA').classList.add('hidden');
+}
+function closeOwDet(){viewOwId=null;document.getElementById('owDet').classList.add('hidden');document.getElementById('owGrid').classList.remove('hidden');rOwners();}
+async function assignR(){const rid=document.getElementById('owAS').value;if(!rid||!viewOwId)return;const risks=await lR();const idx=risks.findIndex(r=>r.id===rid);if(idx<0)return;risks[idx].owner=viewOwId;await sR(risks);await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`Assigned ${rid} to ${viewOwId}`});openOwDet(viewOwId);}
+async function unassR(rid){const risks=await lR();const idx=risks.findIndex(r=>r.id===rid);if(idx<0)return;risks[idx].owner=null;await sR(risks);await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`Unassigned ${rid}`});openOwDet(viewOwId);}
+async function addCmt(){const txt=document.getElementById('cTxt').value.trim();const rag=document.getElementById('cRag').value;if(!txt||!viewOwId)return;const cmts=await lC();if(!cmts[viewOwId])cmts[viewOwId]=[];cmts[viewOwId].unshift({ts:new Date().toISOString(),user:S.name,role:S.role,rag,text:txt});await sC(cmts);document.getElementById('cTxt').value='';await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`Note for ${viewOwId}: ${rag}`});openOwDet(viewOwId);}
+function openAddOw(){editOwId=null;document.getElementById('owModT').textContent='Add risk owner';document.getElementById('owSaveB').textContent='Add owner';['omN','omR','omE'].forEach(id=>document.getElementById(id).value='');document.getElementById('omC').value='teal';document.getElementById('owErr').textContent='';document.getElementById('owMod').classList.remove('hidden');document.getElementById('dashView').classList.add('hidden');}
+function openEditOw(){lO().then(owners=>{const o=owners.find(x=>x.id===viewOwId);if(!o)return;editOwId=o.id;document.getElementById('owModT').textContent='Edit owner';document.getElementById('owSaveB').textContent='Save';document.getElementById('omN').value=o.name;document.getElementById('omR').value=o.role;document.getElementById('omE').value=o.email;document.getElementById('omD').value=o.dept;document.getElementById('omC').value=o.color;document.getElementById('owErr').textContent='';document.getElementById('owMod').classList.remove('hidden');document.getElementById('dashView').classList.add('hidden');});}
+function closeOwMod(){document.getElementById('owMod').classList.add('hidden');document.getElementById('dashView').classList.remove('hidden');}
+async function saveOw(){const name=document.getElementById('omN').value.trim();const role=document.getElementById('omR').value.trim();if(!name||!role){document.getElementById('owErr').textContent='Name and title required.';return;}const owners=await lO();if(editOwId){const idx=owners.findIndex(o=>o.id===editOwId);if(idx>=0)owners[idx]={...owners[idx],name,role,dept:document.getElementById('omD').value,email:document.getElementById('omE').value.trim(),color:document.getElementById('omC').value};}else owners.push({id:'owner-'+Date.now(),name,role,dept:document.getElementById('omD').value,email:document.getElementById('omE').value.trim(),color:document.getElementById('omC').value,username:null});await sO(owners);await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`${editOwId?'Edited':'Added'} owner: ${name}`});closeOwMod();rOwners();}
+
+async function rHeatmap(){
+  const risks=await lR();const cr=[[13,16],[9,12],[5,8],[1,4]];const cl=['Critical (13–16)','High (9–12)','Moderate (5–8)','Low (1–4)'];const pr=[[1,2],[3,4]];const pl2=['Low prep (1–2)','High prep (3–4)'];
+  let html='<div style="display:grid;grid-template-columns:88px repeat(2,1fr);gap:3px">';html+='<div></div>';pl2.forEach(l=>{html+=`<div class="hx">${l}</div>`;});
+  cr.forEach(([cMin,cMax],ci)=>{html+=`<div class="hl">${cl[ci]}</div>`;pr.forEach(([pMin,pMax])=>{const m=risks.filter(r=>r.crit>=cMin&&r.crit<=cMax&&r.prep!==null&&r.prep>=pMin&&r.prep<=pMax);const inc=risks.filter(r=>r.crit>=cMin&&r.crit<=cMax&&r.prep===null);const dom=m.length>0?(()=>{const c={};m.forEach(r=>{c[r.posture]=(c[r.posture]||0)+1;});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];})():null;const bg=dom?pBg(dom):'#F1EFE8';const bc=dom?pBr(dom):'#B4B2A9';const tc=dom?pCl(dom):'#5F5E5A';const lbl=m.length>0?`${m.length} risk${m.length>1?'s':''}${inc.length>0?' (+'+inc.length+' TBC)':''}`:inc.length>0?`${inc.length} TBC`:'—';html+=`<div class="hc" style="background:${bg};border:0.5px solid ${bc};color:${tc}">${lbl}</div>`;});});
+  html+='</div>';document.getElementById('hmWrap').innerHTML=html;
+}
+
+async function rScatter(){
+  const risks=await lR();const sc=risks.filter(r=>r.prep!==null);const postures=['Prioritise','Audit','Monitor','Delegate'];const pC=['#E24B4A','#378ADD','#BA7517','#639922'];
+  const ds=postures.map((p,i)=>({label:p,data:sc.filter(r=>r.posture===p).map(r=>({x:r.prep,y:r.crit,r:Math.max(5,(r.crit-(r.prep*2))+8),label:r.id})),backgroundColor:pC[i]+'AA',borderColor:pC[i],borderWidth:1}));
+  document.getElementById('scLeg').innerHTML=postures.map((p,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:50%;background:${pC[i]}"></span><span style="color:var(--color-text-secondary)">${p}</span></span>`).join('');
+  if(scC)scC.destroy();scC=new Chart(document.getElementById('scChart'),{type:'bubble',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(ctx)=>{const d=ctx.raw;return `${d.label}: crit ${d.y}, prep ${d.x}`;}}},},scales:{x:{min:0,max:5,grid:{color:'rgba(128,128,128,0.1)'},title:{display:true,text:'Preparedness (1=weak · 4=strong)',font:{size:10},color:'#888'},ticks:{color:'#888',font:{size:10},stepSize:1}},y:{min:0,max:17,grid:{color:'rgba(128,128,128,0.1)'},title:{display:true,text:'Criticality score',font:{size:10},color:'#888'},ticks:{color:'#888',font:{size:10},stepSize:2}}}}});
+}
+
+async function rReg(data){
+  if(!data)data=await gF();const owners=await lO();document.getElementById('rCnt').textContent=data.length;
+  const canE=S&&(S.role==='editor'||S.role==='collab');const isEd=S&&S.role==='editor';
+  document.getElementById('rgAct').innerHTML=isEd?'<button onclick="addRisk()"><i class="ti ti-plus" style="font-size:12px" aria-hidden="true"></i> Add risk</button>':'';
+  document.getElementById('rgBody').innerHTML=data.map(r=>{const o=owners.find(x=>x.id===r.owner);const oh=o?`<span style="display:flex;align-items:center;gap:3px"><div class="av av-${o.color}" style="width:14px;height:14px;font-size:6px">${ini(o.name)}</div>${o.name.split(' ')[0]}</span>`:'<span style="color:var(--color-text-tertiary)">—</span>';return `<tr><td style="font-family:var(--font-mono);font-size:10px">${r.id}</td><td title="${r.title}">${r.title}</td><td style="text-align:center">${r.crit}</td><td><span class="badge ${cc(r.critBand)}">${r.critBand}</span></td><td style="text-align:center" title="${pl(r.prep)}">${r.prep!==null?r.prep:'—'}</td><td>${r.appetite!=='—'?`<span class="badge ${r.appetite==='Yes'?'b-yes':'b-no'}">${r.appetite}</span>`:'—'}</td><td>${r.posture!=='—'?`<span class="badge ${pc(r.posture)}">${r.posture}</span>`:'—'}</td><td>${oh}</td><td>${canE?`<button onclick="openEdit('${r.id}')" style="padding:2px 3px;font-size:10px"><i class="ti ti-edit" style="font-size:10px" aria-hidden="true"></i></button>`:''}</td></tr>`;}).join('');
+}
+
+async function openEdit(id){if(!S||(S.role!=='editor'&&S.role!=='collab'))return;editId=id;const [risks,owners]=await Promise.all([lR(),lO()]);const r=risks.find(x=>x.id===id);if(!r)return;document.getElementById('eId').value=r.id;document.getElementById('eTi').value=r.title;document.getElementById('eCr').value=r.crit;document.getElementById('eCb').value=r.critBand;document.getElementById('ePr').value=r.prep!==null?r.prep:'';document.getElementById('eAp').value=r.appetite;document.getElementById('ePo').value=r.posture;document.getElementById('eOw').innerHTML='<option value="">— unassigned —</option>'+owners.map(o=>`<option value="${o.id}"${r.owner===o.id?' selected':''}>${o.name}</option>`).join('');document.getElementById('eErr').textContent='';document.getElementById('editMod').classList.remove('hidden');document.getElementById('dashView').classList.add('hidden');}
+function closeEdit(){document.getElementById('editMod').classList.add('hidden');document.getElementById('dashView').classList.remove('hidden');editId=null;}
+async function saveEdit(){if(!S||(S.role!=='editor'&&S.role!=='collab'))return;const crit=parseInt(document.getElementById('eCr').value);if(isNaN(crit)||crit<1||crit>16){document.getElementById('eErr').textContent='Criticality must be 1–16.';return;}const pv=document.getElementById('ePr').value;const prep=pv===''?null:parseInt(pv);if(prep!==null&&![1,2,3,4].includes(prep)){document.getElementById('eErr').textContent='Prep must be 1–4.';return;}const risks=await lR();const idx=risks.findIndex(x=>x.id===editId);if(idx<0)return;if(S.role==='collab'){risks[idx].prep=prep;risks[idx].prepBand=prep===null?'—':prep>=3?'High':'Low';}else{risks[idx]={...risks[idx],title:document.getElementById('eTi').value.trim()||risks[idx].title,crit,critBand:document.getElementById('eCb').value,prep,prepBand:prep===null?'—':prep>=3?'High':'Low',appetite:document.getElementById('eAp').value,posture:document.getElementById('ePo').value,owner:document.getElementById('eOw').value||null};}await sR(risks);await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`Edited ${editId}`});closeEdit();rReg();}
+async function addRisk(){if(!S||S.role!=='editor')return;const id=prompt('Risk ID:');if(!id)return;const title=prompt('Risk title:');if(!title)return;const risks=await lR();if(risks.find(r=>r.id===id)){alert('ID exists.');return;}risks.push({id,title,crit:4,critBand:'Low',prep:null,prepBand:'—',appetite:'—',posture:'—',owner:null});await sR(risks);await aL({ts:new Date().toISOString(),user:S.name,role:S.role,action:`Added ${id}`});rReg();}
+
+async function openAddTh(){editThId=null;document.getElementById('thModT').textContent='Define risk theme';document.getElementById('tmSB').textContent='Save theme';document.getElementById('tmN').value='';document.getElementById('tmD').value='';document.getElementById('tmDB').classList.add('hidden');document.getElementById('tmErr').textContent='';await popThMod(null);document.getElementById('thMod').classList.remove('hidden');document.getElementById('dashView').classList.add('hidden');}
+async function openEditTh(id){editThId=id;const themes=await lT();const t=themes.find(x=>x.id===id);if(!t)return;document.getElementById('thModT').textContent='Edit theme';document.getElementById('tmSB').textContent='Save changes';document.getElementById('tmN').value=t.name;document.getElementById('tmD').value=t.desc||'';document.getElementById('tmDB').classList.remove('hidden');document.getElementById('tmErr').textContent='';await popThMod(t);document.getElementById('thMod').classList.remove('hidden');document.getElementById('dashView').classList.add('hidden');}
+async function popThMod(theme){const [risks,owners]=await Promise.all([lR(),lO()]);const sel=document.getElementById('tmO');sel.innerHTML='<option value="">— unassigned —</option>'+owners.map(o=>`<option value="${o.id}"${theme&&theme.owner===o.id?' selected':''}>${o.name} — ${o.dept}</option>`).join('');document.getElementById('tmRC').innerHTML=risks.sort((a,b)=>b.crit-a.crit).map(r=>`<label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;padding:2px 0"><input type="checkbox" value="${r.id}" ${theme&&theme.risks.includes(r.id)?'checked':''}><span class="badge ${pc(r.posture)}" style="font-size:8px;padding:1px 3px;flex-shrink:0">${r.posture!=='—'?r.posture[0]:'?'}</span><span style="font-family:var(--font-mono);font-size:10px;flex-shrink:0;color:var(--color-text-tertiary)">${r.id}</span><span style="color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${r.title}</span><span style="color:var(--color-text-tertiary);font-weight:500;flex-shrink:0">${r.crit}</span></label>`).join('');}
+function closeThMod(){document.getElementById('thMod').classList.add('hidden');document.getElementById('dashView').classList.remove('hidden');editThId=null;}
+async function saveTheme(){const name=document.getElementById('tmN').value.trim();if(!name){document.getElementById('tmErr').textContent='Name required.';return;}const desc=document.getElementById('tmD').value.trim();const owner=document.getElementById('tmO').value||null;const selR=[...document.querySelectorAll('#tmRC input:checked')].map(i=>i.value);const themes=await lT();if(editThId){const idx=themes.findIndex(t=>t.id===editThId);if(idx>=0)themes[idx]={...themes[idx],name,desc,owner,risks:selR};}else themes.push({id:'th-'+Date.now(),name,desc,owner,risks:selR});await sT(themes);closeThMod();rThemes();}
+async function delTheme(){if(!editThId||!confirm('Delete this theme?'))return;const themes=await lT();await sT(themes.filter(t=>t.id!==editThId));closeThMod();rThemes();}
+
+async function rLog(){const log=await lL();const el=document.getElementById('lgList');if(!log.length){el.innerHTML='<div style="font-size:12px;color:var(--color-text-tertiary)">No activity yet.</div>';return;}el.innerHTML=log.map(e=>{const dt=new Date(e.ts);const ts=dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'})+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return `<div class="le"><span class="lt">${ts}</span><span class="badge b-${e.role||'viewer'}" style="margin-right:5px">${e.role||'—'}</span>${e.user} — ${e.action}</div>`;}).join('');}
+</script>
